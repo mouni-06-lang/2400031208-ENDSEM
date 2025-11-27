@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Student Birthday Reminder (Short)</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;padding:18px}
+    .toast-container{position:fixed;right:18px;top:18px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+    .toast{padding:10px 14px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);background:#111;color:#fff;opacity:0;transform:translateY(-6px);transition:.25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .btn{padding:8px 12px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+    .muted{color:#555;font-size:.95rem;margin-top:10px}
+  </style>
+</head>
+<body>
+  <h3>Student Birthday Reminder</h3>
+  <button class="btn" id="checkBtn">Check Today's Birthdays</button>
+  <div class="muted">This checks month & day only (ignores year).</div>
+
+  
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    
+    const students = [
+      { name: "Alice", dob: "2005-11-28" },
+      { name: "Bob",   dob: "2006-04-02" },
+      { name: "Cathy", dob: "2005-11-28" },
+      { name: "David", dob: "2004-12-15" }
+    ];
+
+    
+    function getTodaysBirthdays(list) {
+      const today = new Date();
+      const tM = today.getMonth(); // 0-11
+      const tD = today.getDate();  // 1-31
+      return list.filter(s => {
+        const d = new Date(s.dob);
+        return d.getMonth() === tM && d.getDate() === tD;
+      });
+    }
+
+
+    const toastsEl = document.getElementById('toasts');
+    function showToast(text, timeout = 5000) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = text;
+      toastsEl.appendChild(el);
+      
+      requestAnimationFrame(() => el.classList.add('show'));
+      
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 250);
+      }, timeout);
+    }
+
+    
+    function checkAndNotify() {
+      const todays = getTodaysBirthdays(students);
+      if (todays.length === 0) {
+        
+        showToast("No student birthdays today.");
+        return;
+      }
+      todays.forEach(s => showToast( ${s.name} has a birthday today!));
+    }
+
+    
+    document.getElementById('checkBtn').addEventListener('click', checkAndNotify);
+    window.addEventListener('load', checkAndNotify);
+  </script>
+</body>
+</html>
